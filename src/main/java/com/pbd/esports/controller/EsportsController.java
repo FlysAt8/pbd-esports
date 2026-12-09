@@ -1,11 +1,7 @@
 package com.pbd.esports.controller;
 
-import com.pbd.esports.dto.ApplicationDto;
-import com.pbd.esports.dto.TeamDto;
-import com.pbd.esports.dto.TournamentDto;
-import com.pbd.esports.service.ApplicationService;
-import com.pbd.esports.service.TeamService;
-import com.pbd.esports.service.TournamentService;
+import com.pbd.esports.dto.*;
+import com.pbd.esports.service.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -19,13 +15,19 @@ public class EsportsController {
     private final TournamentService tournamentService;
     private final TeamService teamService;
     private final ApplicationService applicationService;
+    private final RegulationService regulationService;
+    private final TeamRankingService teamRankingService;
 
     public EsportsController(TournamentService tournamentService,
                              TeamService teamService,
-                             ApplicationService applicationService) {
+                             ApplicationService applicationService,
+                             RegulationService regulationService,
+                             TeamRankingService teamRankingService) {
         this.tournamentService = tournamentService;
         this.teamService = teamService;
         this.applicationService = applicationService;
+        this.regulationService = regulationService;
+        this.teamRankingService = teamRankingService;
     }
 
     @GetMapping("/tournaments")
@@ -47,5 +49,33 @@ public class EsportsController {
     public ApplicationDto createApplication(@RequestParam Long teamId,
                                             @RequestParam Long tournamentId) {
         return applicationService.createApplication(teamId, tournamentId);
+    }
+
+    @GetMapping("/tournaments/{id}/regulation")
+    public RegulationDto getRegulation(@PathVariable Long id) {
+        return regulationService.getRegulation(id);
+    }
+
+    @PutMapping("/tournaments/{id}/regulation")
+    public RegulationDto updateRegulation(
+            @PathVariable Long id,
+            @RequestBody RegulationDto dto) {
+
+        return regulationService.updateRegulation(
+                id,
+                dto.rulesText(),
+                dto.maxTeams()
+        );
+    }
+
+    @GetMapping("/ranking/teams")
+    public List<TeamRankingDto> getTeamRanking(
+            @RequestParam(defaultValue = "10") int limit) {
+        return teamRankingService.getTop(limit);
+    }
+
+    @GetMapping("/ranking/teams/{teamId}")
+    public TeamRankingDto getTeamPosition(@PathVariable Long teamId) {
+        return teamRankingService.getTeamPosition(teamId);
     }
 }
